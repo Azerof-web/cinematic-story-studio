@@ -1,78 +1,78 @@
 # Cinematic Story Studio
 
-Skill para o Claude que produz **YouTube Shorts verticais (9:16) recontando um filme ou série como um amigo que recomenda**: conta o essencial, para antes do desfecho e só revela o nome da obra no final.
+A Claude skill that produces **vertical (9:16) YouTube Shorts retelling a film or series the way a friend would recommend it**: it tells the essentials, stops before the payoff and only reveals the title of the work at the end.
 
-Versão documentada: **5.2.0**
+Documented version: **5.2.0**
 
-## O que ela faz
+## What it does
 
-Do pedido ("próximo vídeo", "roteiro sobre Dark") até o MP4 pronto:
+From the request ("next video", "script about Dark") to the finished MP4:
 
-- escolhe o tema e pesquisa os fatos com fontes;
-- escreve gancho e roteiro pelo método "curiosidade primeiro", e um linter confere o texto;
-- prepara a narração (ElevenLabs), só depois da sua aprovação, para não desperdiçar créditos;
-- analisa o footage, corta em 9:16, legenda, cria a trilha e mixa;
-- roda um controle de qualidade e entrega o arquivo com título e descrição;
-- registra métricas e lições para o próximo vídeo.
+- picks the topic and researches the facts with sources;
+- writes the hook and script using the "curiosity first" method, and a linter checks the text;
+- prepares the narration (ElevenLabs), only after your approval, so no credits are wasted;
+- analyzes the footage, crops to 9:16, adds captions, creates the score and mixes;
+- runs quality control and delivers the file with a title and description;
+- records metrics and lessons for the next video.
 
-Você só precisa: **aprovar o título, aprovar o roteiro, enviar o mp3 e o footage, revisar o vídeo**.
+You only need to: **approve the title, approve the script, upload the mp3 and the footage, review the video**.
 
-## Instalação
+## Installation
 
-### No Claude (web ou desktop)
+### In Claude (web or desktop)
 
-1. Baixe este repositório (**Code → Download ZIP**) e descompacte.
-2. Gere o pacote: `python3 ferramentas/empacotar.py` (cria `dist/cinematic-story-studio-v5.2.0.skill`, que é um ZIP).
-   Sem Python, compacte em ZIP a pasta `cinematic-story-studio/` (a pasta inteira, não só o conteúdo).
-3. No Claude: **Customize → Skills → "+" → Create skill → Upload a skill**. Se o seletor não aceitar a extensão `.skill`, renomeie para `.zip`.
+1. Download this repository (**Code → Download ZIP**) and unzip it.
+2. Build the package: `python3 ferramentas/empacotar.py` (creates `dist/cinematic-story-studio-v5.2.0.skill`, which is a ZIP file).
+   Without Python, compress the `cinematic-story-studio/` folder into a ZIP (the whole folder, not just its contents).
+3. In Claude: **Customize → Skills → "+" → Create skill → Upload a skill**. If the file picker does not accept the `.skill` extension, rename it to `.zip`.
 
-A execução de código precisa estar ativada. Fonte: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
+Code execution must be enabled. Source: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
-### No Claude Code
+### In Claude Code
 
-Copie a pasta para `~/.claude/skills/cinematic-story-studio/`.
+Copy the folder to `~/.claude/skills/cinematic-story-studio/`.
 
-## Requisitos para renderizar
+## Rendering requirements
 
-| Item | Para quê |
+| Item | Used for |
 |---|---|
-| `ffmpeg` e `ffprobe` 4.1+ | corte, mixagem, codificação |
-| Pacotes de `requirements.txt` | análise de imagem, alinhamento, legendas, trilha |
-| Fonte condensada (Alvaro ou Anton) | legendas |
-| Conector ElevenLabs | narração (consome créditos) |
+| `ffmpeg` and `ffprobe` 4.1+ | cutting, mixing, encoding |
+| Packages in `requirements.txt` | image analysis, alignment, captions, score |
+| Condensed font (Alvaro or Anton) | captions |
+| ElevenLabs connector | narration (consumes credits) |
 
-`bash cinematic-story-studio/scripts/setup.sh [alvaro.zip]` instala o que falta. Atenção: ele instala os pacotes **no Python do sistema** (`--break-system-packages`). Use uma máquina virtual ou contêiner se isso for um problema.
+`bash cinematic-story-studio/scripts/setup.sh [alvaro.zip]` installs what is missing. Note: it installs the packages **into the system Python** (`--break-system-packages`). Use a virtual machine or container if that is a problem.
 
-## Primeiro uso
+## First use
 
-Escreva no Claude, por exemplo:
+Type something like this in Claude:
 
-> roteiro de 30 segundos sobre Dark, em português
+> a 30-second script about Dark
 
-Guia curto do criador: [GUIA_PT.md](cinematic-story-studio/GUIA_PT.md).
+Short creator guide (in Portuguese): [GUIA_PT.md](cinematic-story-studio/GUIA_PT.md).
 
-## Documentação
+## Documentation
 
-- [Como funciona](docs/como-funciona.md)
-- [Como personalizar](docs/como-personalizar.md)
+- [How it works](docs/como-funciona.md) (in Portuguese)
+- [How to customize it](docs/como-personalizar.md) (in Portuguese)
 
-## Estrutura
+## Structure
 
 ```
-cinematic-story-studio/     a skill (é isto que se instala)
-  SKILL.md                  roteador: regras, etapas e padrões
-  references/               método de roteiro, ganchos, produção, aprendizado
-  scripts/                  pipeline em Python e Bash
-  assets/                   modelos e exemplo pronto (Dark, 30 s)
-  tests/ evals/             testes do código e casos de avaliação do roteiro
-docs/                       esta documentação
-ferramentas/empacotar.py    gera o arquivo .skill
+cinematic-story-studio/     the skill (this is what you install)
+  SKILL.md                  router: rules, stages and defaults
+  references/               script method, hooks, production, learning
+  scripts/                  Python and Bash pipeline
+  assets/                   templates and a ready example (Dark, 30 s)
+  tests/ evals/             code tests and script evaluation cases
+docs/                       documentation
+ferramentas/empacotar.py    builds the .skill file
 ```
 
-## Limites conhecidos
+## Known limitations
 
-- Os 27 testes automáticos passam, mas usam **material sintético**. Segundo o CHANGELOG, a skill ainda não foi usada numa produção real, e os casos de `evals/` não foram rodados com um modelo.
-- O alinhamento forçado de legendas usa um modelo **só de inglês**. Em português, use `align.py project.json --method silence` (erro esperado de cerca de 0,3 s).
-- **Direitos autorais:** usar imagens de estúdio traz risco de Content ID e bloqueio. A skill não garante fair use nem monetização.
-- A fonte Alvaro é comercial e não está neste repositório. Não a publique aqui.
-- Este repositório ainda não tem licença. Sem uma, outras pessoas não recebem permissão formal de reutilização.
+- The 27 automated tests pass, but they use **synthetic material**. According to the CHANGELOG, the skill has not yet been used in a real production, and the `evals/` cases have not been run with a model.
+- Forced caption alignment uses an **English-only** model. For Portuguese, use `align.py project.json --method silence` (expected error of about 0.3 s).
+- **Copyright:** using studio footage carries a risk of Content ID claims and blocking. The skill guarantees neither fair use nor monetization.
+- The Alvaro font is commercial and is not included in this repository. Do not publish it here.
+- This repository has no license yet. Without one, others get no formal permission to reuse it.
