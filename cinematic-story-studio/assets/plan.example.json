@@ -1,0 +1,5 @@
+[
+  {"end": 1.6, "src": [6.27, 7.70], "layout": "F", "cx": null, "label": "wide of the place"},
+  {"end": 3.6, "src": [4.40, 6.20], "layout": "C", "cx": 0.42, "label": "lead at the window"},
+  {"end": 6.0, "src": [20.0, 22.0], "layout": "M", "cx": [0.3, 0.6], "crop_h": 0.85, "label": "pan, subtitles cropped"}
+]

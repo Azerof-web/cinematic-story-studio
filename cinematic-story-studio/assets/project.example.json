@@ -1,0 +1,54 @@
+{
+  "align_subst": {},
+  "build": "build",
+  "central_question": "What is the one question this video opens and only the original can answer?",
+  "characters": [
+    "Name One",
+    "Name Two"
+  ],
+  "chords": null,
+  "end_card": [
+    "WATCH",
+    "WORK TITLE",
+    "VERIFIED RELEASE LINE"
+  ],
+  "end_frame_t": 10.0,
+  "facts": [
+    {
+      "claim": "A fact the script states, with where it was checked",
+      "url": "https://example.com/official-source",
+      "checked_on": "2026-12-06"
+    }
+  ],
+  "font": {
+    "file": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+    "name": "Anton",
+    "size": 148
+  },
+  "footage": "footage.mp4",
+  "format": "short",
+  "hook": [
+    "FIRST SHORT LINE.",
+    "SECOND LINE."
+  ],
+  "language": "en",
+  "last_line": "The closing line, written first.",
+  "max_mb": 30,
+  "memory_path": "claude/13_LIVING_MEMORY.md",
+  "min_speed": 0.5,
+  "narration": "narration.mp3",
+  "one_idea": "The single idea of this video, in one sentence.",
+  "output": "Title_Words_9x16_v1.mp4",
+  "picture": null,
+  "plan": "plan.json",
+  "reveal_terms": [
+    "Work Title",
+    "Actor Name"
+  ],
+  "scene_threshold": 0.35,
+  "script": "script.txt",
+  "target_lufs": -16.5,
+  "tts_spelling": {},
+  "video_title": "A Title That Never Names The Work",
+  "work_title": "Work Title"
+}

@@ -1,0 +1,11 @@
+dist/
+build/
+__pycache__/
+*.mp4
+*.mp3
+*.wav
+*.zip
+*.skill
+*.otf
+*.ttf
+.DS_Store

@@ -1,0 +1,12 @@
+# Runtime dependencies for the scripts (verified on the v5.2.0 pipeline).
+# Install with:  bash scripts/setup.sh      (installs these system-wide, because the scripts
+#                                             run under "python3 -I", which ignores --user installs)
+#
+# Verified in this sandbox: numpy 2.4.6, scipy 1.17.1, pillow 12.2.0, opencv 5.1.0.
+# pocketsphinx could not be installed there (no PyPI access), so its minimum version is a
+# lower bound, not a confirmed pin. align.py --method silence works without it.
+numpy>=1.26
+scipy>=1.11
+pillow>=10.0
+opencv-contrib-python-headless>=4.9
+pocketsphinx>=5.0
