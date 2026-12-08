@@ -1,15 +1,37 @@
-# Quick guide (creator)
+# Cinematic Story Studio — quick guide
 
-**How to ask:** give the **theme**, the **length** and the **style**. E.g. "a 45 s video about why bread rises, playful tone, in Portuguese". You can also say "next video", "script about ...", upload the mp3 and footage, or paste metrics.
+You can start with a sentence or upload files. Examples:
+- "Create a 45-second cinematic video about this idea."
+- "Edit this video, keep the original audio and make the pacing tighter."
+- "Retouch this photograph and give it a premium editorial look."
+- "Animate this landscape with a slow camera push and subtle atmospheric movement."
+- "Build motion graphics inspired by this reference, but adapt the visual language to my content."
 
-**Your 4 actions:** approve the topic; approve the script (and say whether you will generate the voice yourself); upload mp3, footage and optionally alvaro.zip; review the video.
+## What it can coordinate
 
-**Ready profiles:** `general` (any theme), `film-recommendation` (the original style: no spoilers, name only at the end), `curiosities`, `product`, `tutorial`. To make your own, ask: "create a profile for ...".
+- Video direction, scripts, hooks, retention, editing, captions, audio and delivery.
+- Editing photographs as standalone outputs.
+- Animating still images for video.
+- Motion graphics, kinetic typography, infographics and transitions.
+- Optional narration, music and sound design.
+- Discovery and orchestration of available tools, connectors and skills.
 
-**Older projects:** a `project.json` with no `profile` field keeps the film rules. A new video on another theme needs the `profile` field.
+## First use
 
-**Always applies:** nothing invented; script written before the footage and approved before the audio; safe material; honest delivery.
+The studio establishes only the preferences it needs: type of job, output format, visual style/reference, video language, whether subtitles are wanted, audio choice and creative freedom. Internal instructions and technical prompts are maintained in English; English is the default video language, but the user can request another supported language. If subtitles are wanted, choose either an uploaded `.ttf`/`.otf` font or a font verified as installed in the current Claude runtime. It should infer what is already clear from your files and avoid repeating setup questions. Confirmed durable preferences are saved in living memory.
 
-**Limits:** vertical 9:16 video, under 3 minutes.
+## Visual references
 
-**How it improves:** every video updates the living memory. A lesson becomes a rule when it repeats. Ask to "update the skill" to get a new file.
+A reference is analysed for composition, typography, movement, transitions, rhythm, lighting, colour, texture, effects and audio sync. The studio reconstructs the underlying visual language with original elements instead of merely copying the surface.
+
+## Current technical boundary
+
+The bundled Python video/motion pipeline is designed around 9:16, 1080x1920, 30 fps and short-form delivery. For other formats or advanced image/video operations, the studio must discover a suitable tool in the current environment or disclose the limitation. It must not pretend an unavailable capability exists.
+
+## Language and subtitles
+
+The conversation language and video language are separate. Default new videos to English unless the user or saved channel settings specify another language. Always ask whether subtitles are wanted when this is not already clear. When enabled, offer an uploaded font or a verified installed font; when disabled, do not create or burn in subtitles.
+
+## Approval and cost
+
+The studio should make routine reversible decisions autonomously. It must ask before paid generation, credit-consuming narration, material scope changes or irreversible choices. It should state meaningful limitations and inspect the final output before claiming completion.

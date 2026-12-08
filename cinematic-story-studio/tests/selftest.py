@@ -173,5 +173,92 @@ json.dump(dict(base, font={"name": "Missing", "file": "/nonexistent/font.ttf", "
 r = py("captions.py", "nofont.json")
 ok = (r.returncode == 0 and "PROVISIONAL" in r.stdout) or ("Font not found" in (r.stdout + r.stderr))
 check("captions reports a missing font instead of crashing", ok, r)
+# --- v6.1.0: Portuguese alignment, readable errors, motion graphics, editing mode ---
+json.dump(dict(base, language="pt-BR"), open("ptal.json", "w"))
+r = py("align.py", "ptal.json")
+check("align picks silence anchors for Portuguese", r.returncode == 0 and "English only" in r.stdout, r)
+r = py("align.py", "ptal.json", "--method", "forced")
+check("forced alignment on Portuguese is refused clearly", r.returncode == 1 and "English only" in r.stderr, r)
+json.dump(dict(base, build="empty_build"), open("empty.json", "w"))
+r = py("assemble.py", "empty.json")
+check("assemble before render says what to run", r.returncode == 1 and "run render.py first" in r.stderr and "Traceback" not in r.stderr, r)
+
+json.dump([{"id": "t1", "type": "title", "text": "Teste de título", "subtitle": "motion", "seconds": 1},
+           {"id": "n1", "type": "number", "value": "87%", "label": "of the time", "seconds": 1},
+           {"id": "l1", "type": "list", "heading": "Steps", "items": ["one", "two", "three"], "seconds": 1},
+           {"id": "c1", "type": "compare", "left": "before", "right": "after", "seconds": 1}], open("motion.json", "w"))
+r = py("motion.py", "project.json")
+ok = r.returncode == 0 and all(os.path.exists(f"build/motion/{x}.mp4") for x in ("t1", "n1", "l1", "c1"))
+check("motion graphics: four scene types render", ok, r)
+json.dump([{"id": "x", "type": "spin"}], open("bad_motion.json", "w"))
+json.dump(dict(base, motion="bad_motion.json"), open("badm.json", "w"))
+r = py("motion.py", "badm.json")
+check("motion graphics rejects an unknown scene type", r.returncode == 1 and "type must be one of" in r.stderr, r)
+# A whole video made only of motion graphics, no footage.
+nar = json.load(open("build/align.json"))["duration"]
+json.dump([{"end": nar * (i + 1) / 4, "motion": m} for i, m in enumerate(["t1", "n1", "l1", "c1"])], open("mplan.json", "w"))
+mcfg = dict(base, plan="mplan.json", build="mbuild", output="Motion_Only_9x16_v1.mp4"); del mcfg["footage"]
+json.dump(mcfg, open("monly.json", "w"))
+os.makedirs("mbuild", exist_ok=True); shutil.copytree("build/motion", "mbuild/motion")
+steps = [py("align.py", "monly.json", "--method", "silence")] + [py(n, "monly.json") for n in ("render.py", "captions.py", "music.py", "assemble.py", "qc.py")]
+check("motion-only video passes the whole pipeline", all(x.returncode == 0 for x in steps), next((x for x in steps if x.returncode), steps[-1]))
+
+# Editing mode: speech-like tone with two long pauses.
+sh("ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=24:d=9", "-f", "lavfi", "-i", "sine=f=220:d=9",
+   "-af", "volume='if(between(t,2,3.5)+between(t,5.5,7),0,1)':eval=frame", "-pix_fmt", "yuv420p", "-c:a", "aac", "talk.mp4")
+open("talk.srt", "w", encoding="utf-8").write("1\n00:00:00,200 --> 00:00:01,900\nOlá, este é um teste\n\n"
+    "2\n00:00:03,600 --> 00:00:05,400\nde edição do vídeo\n\n3\n00:00:07,100 --> 00:00:08,800\ncom o áudio original\n")
+ecfg = {"footage": "talk.mp4", "build": "ebuild", "output": "Edit_Test_9x16_v1.mp4", "language": "pt-BR",
+        "profile": "general", "font": base["font"], "end_frame_t": 1}
+json.dump(ecfg, open("edit_project.json", "w"))
+r = py("edit.py", "edit_project.json", "transcribe", "--from", "talk.srt")
+check("editing: imports an SRT transcript", r.returncode == 0 and "line-level" in r.stdout, r)
+r = py("edit.py", "edit_project.json", "propose")
+plan_e = json.load(open("edit.json", encoding="utf-8"))
+check("editing: proposes cutting the two pauses", r.returncode == 0 and len(plan_e["keep"]) == 3 and plan_e["approved"] is False, r)
+r = py("edit.py", "edit_project.json", "render")
+check("editing: refuses to render without approval", r.returncode == 1 and "not approved" in r.stderr, r)
+plan_e.update(approved=True, inserts=[{"at": 1.0, "id": "n1"}])
+json.dump(plan_e, open("edit.json", "w"))
+shutil.copytree("build/motion", "ebuild/motion")
+r = py("edit.py", "edit_project.json", "render")
+check("editing: renders approved cuts with a motion insert", r.returncode == 0, r)
+r = py("qc.py", "edit_project.json")
+check("editing: quality gate passes with the original audio", r.returncode == 0, r)
+# Subtitles off: with and without a motion insert (edit.py reads edit.json).
+off_cfg = dict(ecfg, build="ebuild_off", output="Edit_No_Subtitles_9x16_v1.mp4", captions={"enabled": False})
+off_cfg.pop("font", None)
+json.dump(off_cfg, open("off_project.json", "w"))
+shutil.copytree("build/motion", "ebuild_off/motion")
+r = py("edit.py", "off_project.json", "render")
+check("editing: subtitles off with a motion insert", r.returncode == 0 and os.path.exists(off_cfg["output"]) and not os.path.exists("ebuild_off/captions.ass"), r)
+json.dump(dict(plan_e, inserts=[]), open("edit.json", "w"))
+r = py("edit.py", "off_project.json", "render")
+check("editing: subtitles off with nothing on screen needs no font", r.returncode == 0 and not os.path.exists("ebuild_off/captions.ass"), r)
+json.dump(dict(off_cfg, hook=["MY HOOK"]), open("off_hook.json", "w"))
+r = py("edit.py", "off_hook.json", "render")
+ass_off = open("ebuild_off/captions.ass", encoding="utf-8").read() if os.path.exists("ebuild_off/captions.ass") else ""
+check("editing: subtitles off keeps the opening hook", r.returncode == 0 and "MY HOOK" in ass_off and ",Cap,," not in ass_off, r)
+json.dump(plan_e, open("edit.json", "w"))
+# Narrated video with subtitles off still draws the hook and end card.
+json.dump(dict(mcfg, captions={"enabled": False}, hook=["MY HOOK"], end_card=["A", "B", "C"], output="Quiet_9x16_v1.mp4"), open("quiet.json", "w"))
+steps = [py(n, "quiet.json") for n in ("captions.py", "assemble.py", "qc.py")]
+quiet = open("mbuild/captions.ass", encoding="utf-8").read()
+check("narrated: subtitles off keeps hook and end card", all(x.returncode == 0 for x in steps) and "MY HOOK" in quiet and ",E2,," in quiet and ",Cap,," not in quiet,
+      next((x for x in steps if x.returncode), steps[-1]))
+ass = open("ebuild/captions.ass", encoding="utf-8").read()
+check("editing: captions come from the speech", "ÁUDIO" in ass and "EDIÇÃO" in ass)
+words_json = {"words": [{"text": "so", "start": 0.2, "end": 0.5, "type": "word"}, {"text": " ", "start": 0.5, "end": 0.6, "type": "spacing"},
+                        {"text": "um,", "start": 0.6, "end": 1.0, "type": "word"}]}
+json.dump(words_json, open("words.json", "w"))
+json.dump(dict(ecfg, language="en", build="wbuild"), open("w_project.json", "w"))
+py("edit.py", "w_project.json", "transcribe", "--from", "words.json")
+r = py("edit.py", "w_project.json", "propose")
+check("editing: word-level JSON import flags an English filler", r.returncode == 0 and "filler: um," in r.stdout, r)
+head = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read().split("---")[1]
+desc = [x for x in head.splitlines() if x.startswith("description:")][0][len("description:"):].strip()
+quoted = desc[:1] == '"' and desc[-1:] == '"'
+check("SKILL.md description is safe YAML and under 1024 characters",
+      (quoted or (": " not in desc and " #" not in desc)) and len(desc) <= 1024 and "<" not in desc)
 print(f"{sum(results)}/{len(results)} passed; workdir {d}")
 sys.exit(0 if all(results) else 1)

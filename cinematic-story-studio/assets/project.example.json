@@ -49,5 +49,9 @@
   "rules": {},
   "style": {},
   "target_seconds": null,
-  "words_per_second": null
+  "words_per_second": null,
+  "captions": {
+    "enabled": true,
+    "font_source": "environment"
+  }
 }

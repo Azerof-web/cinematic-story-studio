@@ -2,8 +2,10 @@
 
 ## Channel
 status: | URL: | baseline:
-language: | default profile: | default format: |
+video language (default en): | subtitles enabled: | subtitle font preference: | default profile: | default format/aspect ratio: |
 theme: | audience: | tone/style: | voice: |
+visual references/preferences: | typography: | colour palette: | motion language: |
+audio preference: | narration preference: | creative latitude: |
 
 ## Video index
 | # | theme | profile | format | words/s | title | hook | file | status | published | metrics |

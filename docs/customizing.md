@@ -38,7 +38,8 @@ To make your own, copy `profiles/general.json` to `profiles/my-style.json` (perm
 
 | Field in `project.json` | Effect |
 |---|---|
-| `language` | `"en"` or `"pt-BR"` (estimated pace) |
+| `language` | video language; pace estimates exist for `en` and `pt-BR` |
+| `captions.enabled` | `false` removes speech subtitles (hook and end card stay) |
 | `format` | name of a profile band |
 | `work_title`, `reveal_terms` | names allowed only at the end (title-last) |
 | `hook` | up to 2 lines on screen |
@@ -74,6 +75,9 @@ Write them in the living memory (language, default format, your decisions). When
 | End card length | `scripts/common.py`: `END_SECONDS` **and** `END_FRAMES` (seconds × 30); check label in `qc.py` |
 | Score volume | `scripts/assemble.py`: `volume=0.55` |
 | Score style | `scripts/music.py` |
+| Motion colours | `motion_theme` in `project.json` |
+| New motion scene type | `scripts/motion.py`: `TYPES`, `draw` |
+| Hesitation words cut in editing | `scripts/edit.py`: `FILLERS` |
 
 ### Recipes
 

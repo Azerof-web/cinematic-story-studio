@@ -44,7 +44,7 @@ def forced(cfg, disp):
     return times
 
 def syllables(w):
-    return max(1, len(re.findall(r"[aeiouy]+", w.lower())))
+    return max(1, len(re.findall(r"[aeiouyáàâãéêíóôõúü]+", w.lower())))
 
 def by_silence(cfg, disp):
     total = duration(cfg["narration"])
@@ -79,8 +79,17 @@ def by_silence(cfg, disp):
     return times
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("project"); ap.add_argument("--method", choices=["forced", "silence"], default="forced")
+    ap = argparse.ArgumentParser(); ap.add_argument("project"); ap.add_argument("--method", choices=["forced", "silence"])
     a = ap.parse_args(); cfg = load(a.project)
+    require(cfg, "script", "narration")
+    need_file(cfg["narration"], "the approved narration mp3 is required")
+    english = str(cfg.get("language", "en")).lower().startswith("en")
+    if a.method is None:
+        a.method = "forced" if english else "silence"
+        if not english:
+            print(f"language {cfg['language']}: forced alignment is English only, using silence anchors (about 0.3 s)")
+    elif a.method == "forced" and not english:
+        sys.exit(f"forced alignment is English only; this project is {cfg['language']}. Use --method silence.")
     disp = display_words(cfg)
     times = (forced if a.method == "forced" else by_silence)(cfg, disp)
     out = [{"w": w, "beat": bi, "s": round(times[i][0], 3), "e": round(times[i][1], 3)} for i, (bi, w) in enumerate(disp)]

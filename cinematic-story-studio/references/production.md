@@ -4,10 +4,10 @@
 1 Setup · 2 Visual direction · 3 Footage and budget · 4 Plan and layouts · 5 Captions · 6 Mix and delivery · 7 QC · 8 Known traps
 
 ## 1. Setup
-Ask for: approved mp3, footage, optional `alvaro.zip`. Make a work directory, copy `assets/project.example.json` to `project.json` and `plan.example.json` to `plan.json`, save the approved script as `script.txt` (beat headers on their own lines). `setup.sh` installs pocketsphinx and the fonts and **never aborts on a missing dependency**: it reports what is missing and finishes, so an offline or locked-down machine still gives a usable session. Read its output before promising a check that needs the missing part.
+Ask for: approved mp3, footage, whether subtitles are wanted, and (if yes) either an uploaded `.ttf`/`.otf` or a choice from fonts verified in the current runtime. Make a work directory, copy `assets/project.example.json` to `project.json` and `plan.example.json` to `plan.json`, save the approved script as `script.txt` (beat headers on their own lines). `setup.sh` installs pocketsphinx and the fonts and **never aborts on a missing dependency**: it reports what is missing and finishes, so an offline or locked-down machine still gives a usable session. Read its output before promising a check that needs the missing part.
 - ffmpeg and ffprobe 4.1 or newer: `alimiter`, `minterpolate` and `ebur128` peak are used.
 - `requirements.txt`: opencv-contrib (for `cv2.saliency`), numpy, scipy, pillow, pocketsphinx. Without opencv-contrib, `render.py` still runs, but every automatic `cx` falls back to the centre of the frame and must be set by hand.
-- A condensed font. `captions.py` falls back to any condensed font on the machine and prints which one it used; check that line before the render looks wrong.
+- If subtitles are enabled, a usable font is required. Discover installed fonts with `fc-list : family file | sort -u` (or inspect known font directories); verify the selected family and file path. A user-uploaded `.ttf`/`.otf` can be placed in the project font folder and referenced by `font.file`. Check the font-resolution output before rendering. `captions.enabled: false` removes speech subtitles only; the hook and end card are still drawn unless `hook` and `end_card` are empty. `captions.font_source` (`environment` or `upload`) is a record of where the font came from; scripts use `font.file`.
 
 ## 2. Visual direction
 Footage serves the meaning of each beat: faces for emotion, wides for setting, objects and places for ideas. Order is free. Show change: clue, reaction, threat, consequence, shift of power. Cut with intensity, not a quota. Never put a character name over an unidentified face; unidentified shots are mood only. Never use contradicting or graphic shots; in the film profile, no late-plot or name-revealing (before CLOSE) shots either. When footage does not fit: another shot, motion graphics, or generated imagery (price first, label in the note).
@@ -31,8 +31,8 @@ Footage serves the meaning of each beat: faces for emotion, wides for setting, o
 - Applied automatically: 7% push-in (C), 5% (M), frame-blend slow motion, gamma lift on dark shots, exact frame counts.
 
 ## 5. Captions
-Uppercase, up to 3 words, broken at punctuation and measured width (about 930 px), separate ASS file so timing or font fixes need only `captions.py` and `assemble.py`.
-Timing: `align.py` forced alignment (about ±0.1 s). Missing names: add `align_subst` with similar dictionary words (alignment only; captions unchanged). Too many missing: `--method silence` (about ±0.3 s). Never spread by character count alone. Do not snap captions to silence ends. Never claim it was checked by ear.
+Run `captions.py` whenever anything is written on screen. With `captions.enabled` false it draws only the hook and end card. Subtitles use uppercase, up to 3 words, broken at punctuation and measured width (about 930 px), in a separate ASS file so timing or font fixes need only `captions.py` and `assemble.py`.
+Timing: `align.py` uses forced alignment for English (about ±0.1 s) and silence anchors for every other language (about ±0.3 s). Missing names: add `align_subst` with similar dictionary words (alignment only; captions unchanged). Too many missing: `--method silence` (about ±0.3 s). Never spread by character count alone. Do not snap captions to silence ends. Never claim it was checked by ear.
 Alvaro: creator uploads `alvaro.zip` each session; commercial licence must be confirmed before monetizing; do not redistribute. Alvaro metrics differ from Anton: look at a frame.
 
 ## 6. Mix and delivery

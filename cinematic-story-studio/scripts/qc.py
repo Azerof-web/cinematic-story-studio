@@ -5,10 +5,17 @@ from common import *
 import cv2
 
 def main(cfg):
-    out = cfg["output"]; info = probe(out)
+    require(cfg, "output")
+    out = cfg["output"]
+    need_file(out, "run assemble.py (or edit.py render) first")
+    need_file(bpath(cfg, "align.json"), "run align.py (or edit.py render) first")
+    a = json.load(open(bpath(cfg, "align.json"), encoding="utf-8"))
+    edited = a["method"] == "transcript"  # the creator's own video: no narration file, no end card
+    info = probe(out)
     v = [s for s in info["streams"] if s["codec_type"] == "video"][0]
     au = [s for s in info["streams"] if s["codec_type"] == "audio"]
-    narr = duration(cfg["narration"]); total = narr + END_SECONDS
+    narr = a["duration"] if edited else duration(cfg["narration"])
+    total = narr if edited else narr + END_SECONDS
     lufs, peak = loudness(out); mb = os.path.getsize(out) / 1e6
     head = open(out, "rb").read(2_000_000)
     checks = [
@@ -16,7 +23,7 @@ def main(cfg):
         ("AAC audio", bool(au) and au[0]["codec_name"] == "aac", au[0]["codec_name"] if au else "none"),
         ("1080x1920", (v["width"], v["height"]) == (1080, 1920), f"{v['width']}x{v['height']}"),
         ("30 fps", v["r_frame_rate"] == "30/1", v["r_frame_rate"]),
-        ("duration = narration + 2.7", abs(float(v["duration"]) - total) <= 0.07, f"{float(v['duration']):.2f} vs {total:.2f}"),
+        ("duration = approved cuts" if edited else "duration = narration + 2.7", abs(float(v["duration"]) - total) <= 0.07, f"{float(v['duration']):.2f} vs {total:.2f}"),
         ("audio matches video", bool(au) and abs(float(au[0]["duration"]) - float(v["duration"])) <= 0.1, au[0]["duration"] if au else "none"),
         ("under 180 s", float(v["duration"]) < 180, v["duration"]),
         ("size", mb < cfg.get("max_mb", 30), f"{mb:.1f} MB"),
@@ -28,8 +35,7 @@ def main(cfg):
     r = run(["ffmpeg", "-nostats", "-i", out, "-t", f"{narr:.2f}", "-an", "-vf", "blackdetect=d=0.2:pix_th=0.06", "-f", "null", "-"])
     black = re.findall(r"black_start:([\d.]+)", r.stderr)
     checks.append(("no black stretches", not black, ", ".join(black) or "none"))
-    a = json.load(open(bpath(cfg, "align.json")))
-    times = sorted({1.5, 3.0, narr - 0.5, narr + 1.5, *[b["start"] + 0.6 for b in a["beats"]], *[narr * k / 8 for k in range(1, 8)]})
+    times = sorted({1.5, 3.0, narr - 0.5, total - 0.5, *[b["start"] + 0.6 for b in a["beats"]], *[narr * k / 8 for k in range(1, 8)]})
     cap = cv2.VideoCapture(out); tiles = []
     for t in times:
         cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000); ok, f = cap.read()
@@ -45,7 +51,7 @@ def main(cfg):
     for name, ok, detail in checks:
         print("PASS" if ok else "FAIL", f"{name}: {detail}")
     json.dump([{"check": n, "pass": bool(o), "detail": str(d)} for n, o, d in checks], open(bpath(cfg, "qc.json"), "w"), indent=1)
-    print(f"timing method {a['method']}; not checked by ear. Font {cfg['font']['name']}. Now look at build/sheet_qc.jpg, and run the mute test on build/sheet_open.jpg.")
+    print(f"timing method {a['method']}; not checked by ear. Font {(cfg.get('font') or {}).get('name', 'fallback')}. Now look at build/sheet_qc.jpg, and run the mute test on build/sheet_open.jpg.")
     sys.exit(0 if all(o for _, o, _ in checks) else 1)
 
 if __name__ == "__main__":

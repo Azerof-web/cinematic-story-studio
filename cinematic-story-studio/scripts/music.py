@@ -11,7 +11,8 @@ CHORDS = {"HOOK+PREMISE": [146.8, 174.6, 220.0], "CHARACTER": [146.8, 174.6, 207
           "DEVELOPMENT": [138.6, 164.8, 207.7], "ESCALATION": [146.8, 185.0, 220.0], "CLOSE": [146.8, 220.0, 293.7]}
 
 def main(cfg):
-    a = json.load(open(bpath(cfg, "align.json")))
+    need_file(bpath(cfg, "align.json"), "run align.py first")
+    a = json.load(open(bpath(cfg, "align.json"), encoding="utf-8"))
     chords = dict(CHORDS, **(cfg.get("chords") or {}))
     narr = a["duration"]; D = narr + END_SECONDS; N = int(SR * D)
     t = np.arange(N) / SR; rng = np.random.default_rng(7)

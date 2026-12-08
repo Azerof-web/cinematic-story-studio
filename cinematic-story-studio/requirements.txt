@@ -10,3 +10,5 @@ scipy>=1.11
 pillow>=10.0
 opencv-contrib-python-headless>=4.9
 pocketsphinx>=5.0
+# Optional, editing mode only. Without it, import an .srt/.vtt/.json transcript.
+faster-whisper>=1.0

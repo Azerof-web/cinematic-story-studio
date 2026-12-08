@@ -49,12 +49,13 @@ def ass_colour(value):
 def main(cfg):
     look = profile(cfg)["style"]
     colour, max_words = ass_colour(look["caption_colour"]), int(look["max_words"])
-    a = json.load(open(bpath(cfg, "align.json")))
-    f = cfg["font"]; size = f.get("size", 148)
+    need_file(bpath(cfg, "align.json"), "run align.py first")
+    a = json.load(open(bpath(cfg, "align.json"), encoding="utf-8"))
+    f = cfg.get("font") or {}; size = f.get("size", 148)
     fpath, name = resolve_font(f)
     font = ImageFont.truetype(fpath, size)
     chunks, cur = [], []
-    for w in a["words"]:
+    for w in a["words"] if subtitles_on(cfg) else []:
         item = dict(w, t=clean(w["w"].upper().replace("...", "\u2026")))
         if cur and font.getlength(" ".join(x["t"] for x in cur + [item])) > MAXW:
             chunks.append(cur); cur = []

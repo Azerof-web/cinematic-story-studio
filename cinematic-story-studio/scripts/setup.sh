@@ -32,6 +32,7 @@ try "numpy" "import numpy" numpy
 try "scipy" "import scipy" scipy
 try "pillow" "import PIL" pillow
 try "pocketsphinx" "import pocketsphinx" pocketsphinx
+try "faster-whisper (editing mode transcription; its model downloads on first use)" "import faster_whisper" faster-whisper
 # cv2.saliency ships with opencv-contrib only. If plain opencv-python is installed, pip will
 # not replace it cleanly: say so instead of letting the install fail silently.
 if python3 -I -c "import cv2" >/dev/null 2>&1 && ! python3 -I -c "import cv2.saliency" >/dev/null 2>&1; then

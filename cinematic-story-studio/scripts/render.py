@@ -25,12 +25,25 @@ def saliency_x(img):
     return float(xs[int(np.argmax(np.convolve(col, np.ones(9) / 9, "same")))])
 
 def make_jobs(cfg):
+    require(cfg, "plan", "narration")
+    need_file(cfg["plan"], "write plan.json (copy assets/plan.example.json)")
+    need_file(cfg["narration"], "the approved narration mp3 is required")
     plan = json.load(open(cfg["plan"]))
-    info = json.load(open(bpath(cfg, "footage.json")))
-    pic = cfg.get("picture") or info["picture"]
+    if any("motion" not in p for p in plan):
+        need_file(bpath(cfg, "footage.json"), "run analyze_footage.py first")
+        info = json.load(open(bpath(cfg, "footage.json")))
+        pic = cfg.get("picture") or info["picture"]
+    else:
+        info, pic = None, [0, 0, 1080, 1920]
     narr = duration(cfg["narration"])
     problems, used, prev = [], [], 0.0
     for i, p in enumerate(plan):
+        if "motion" in p:
+            need_file(bpath(cfg, "motion", p["motion"] + ".mp4"), f"shot {i}: run motion.py and check the scene id")
+            if p["end"] <= prev:
+                problems.append(f"shot {i}: 'end' must increase")
+            prev = p["end"]
+            continue
         a, b = p["src"]
         if not (0 <= a < b <= info["duration"] + 0.05):
             problems.append(f"shot {i}: source range outside the footage")
@@ -46,16 +59,19 @@ def make_jobs(cfg):
         problems.append(f"plan ends at {prev:.2f} s but the narration lasts {narr:.2f} s")
     if problems:
         sys.exit("\n".join(problems))
-    if plan[0].get("cx") is None:
+    if "motion" not in plan[0] and plan[0].get("cx") is None:
         print("WARN opening shot has no hand-set cx: it carries the promise (openings.md)")
     if plan[0]["end"] > 4:
         print("WARN opening shot holds over 4 s: show change early")
     cap = cv2.VideoCapture(bpath(cfg, "src_h264.mp4"))
     jobs, prev = [], 0.0
     for i, p in enumerate(plan):
-        a, b = p["src"]
         end = narr if i == len(plan) - 1 else p["end"]
         n = round(end * FPS) - round(prev * FPS); prev = end
+        if "motion" in p:
+            jobs.append({"i": i, "n": n, "motion": p["motion"], "label": p.get("label", ""), "pic": pic})
+            continue
+        a, b = p["src"]
         samples = [frame(cap, a + (b - a) * k, pic) for k in (0.15, 0.5, 0.85)]
         luma = float(np.mean([cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).mean() for f in samples]))
         cx = p.get("cx")
@@ -84,6 +100,13 @@ def xexpr(j, w, td):
     return f"'{x0:.1f}+({x1 - x0:.1f})*min(t/{td:.4f},1)'"
 
 def build(cfg, j):
+    out = bpath(cfg, "shots", f"{j['i']:03d}.mp4")
+    if "motion" in j:  # hold the last frame if the scene is shorter than its slot
+        run(["ffmpeg", "-v", "error", "-y", "-i", bpath(cfg, "motion", j["motion"] + ".mp4"), "-vf",
+             f"tpad=stop_mode=clone:stop_duration={j['n'] / FPS:.3f},setsar=1,format=yuv420p", "-frames:v", str(j["n"]),
+             "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-g", "30", "-an", out])
+        got = int(cv2.VideoCapture(out).get(cv2.CAP_PROP_FRAME_COUNT))
+        return None if got == j["n"] else f"shot {j['i']}: {got} frames, planned {j['n']}"
     px, py, pw, ph = j["pic"]
     td = j["n"] / FPS
     stretch = min(td / j["sd"], 1 / cfg.get("min_speed", 0.5))
@@ -112,7 +135,6 @@ def build(cfg, j):
         else:
             fg = f"[b]crop={w}:{h}:0:0,scale=1080:{ev(1080 * h / w)}:flags=lanczos,unsharp=5:5:0.6[fg]"
         fc = f"[0:v]{t},split[a][b];{bg};{fg};[bg][fg]overlay=0:(H-h)/2,setsar=1,format=yuv420p[v]"
-    out = bpath(cfg, "shots", f"{j['i']:03d}.mp4")
     run(["ffmpeg", "-v", "error", "-y", "-ss", f"{j['a']:.3f}", "-t", f"{j['sd']:.3f}", "-i", bpath(cfg, "src_h264.mp4"),
          "-filter_complex", fc, "-map", "[v]", "-frames:v", str(j["n"]), "-r", str(FPS), "-c:v", "libx264",
          "-preset", "veryfast", "-crf", "17", "-g", "30", "-threads", "2", "-an", out])
@@ -122,6 +144,8 @@ def build(cfg, j):
 def preview(cfg, jobs):
     cap = cv2.VideoCapture(bpath(cfg, "src_h264.mp4")); tiles = []
     for j in jobs:
+        if "motion" in j:
+            continue
         f = frame(cap, j["a"] + j["sd"] / 2, j["pic"]).copy()
         ph, pw = f.shape[:2]
         f = cv2.resize(f, (640, max(2, int(640 * ph / pw))))
@@ -170,7 +194,7 @@ def main():
             os.remove(bpath(cfg, old))
     for p in range(0, len(tiles), 36):
         sheet(tiles[p:p + 36], bpath(cfg, f"sheet_render_{p // 36 + 1:02d}.jpg"), cols=6)
-    slow = [(j["i"], round(j["sd"] / (j["n"] / FPS), 2)) for j in jobs if j["sd"] / (j["n"] / FPS) < 0.55]
+    slow = [(j["i"], round(j["sd"] / (j["n"] / FPS), 2)) for j in jobs if "motion" not in j and j["sd"] / (j["n"] / FPS) < 0.55]
     print(f"{len(jobs)} shots, frame counts verified. Below 0.55x (disclose or replace): {slow or 'none'}")
     print("Now look at build/sheet_render_*.jpg (first, middle, last frame of every shot).")
 

@@ -1,8 +1,36 @@
 # Cinematic Story Studio
 
-A Claude skill that produces **vertical (9:16) short videos on any theme, length (under 3 minutes) and style**, on one shared script structure and production pipeline.
+A Claude skill that works as an audiovisual studio: it plans, writes, narrates, edits and finishes videos, edits or animates photos, and makes motion graphics, coordinating the tools available in the session.
 
-Documented version: **6.0.0**
+Version: **7.1.1**
+
+## What it can do
+
+| Job | How | Backed by |
+|---|---|---|
+| Narrated video | research, script, narration, cuts, captions, score, quality check | bundled scripts |
+| [Edit your own video](cinematic-story-studio/references/editing.md) | cuts you approve, original audio kept, optional speech subtitles | bundled scripts |
+| [Motion graphics](cinematic-story-studio/references/motion.md) | animated title, number, list and comparison scenes | bundled scripts |
+| [Reference-led design](cinematic-story-studio/references/visual-language.md) | analyses a reference and rebuilds its visual language | instructions; needs suitable tools |
+| [Photo editing and image-to-video](cinematic-story-studio/references/image-workflows.md) | retouching, compositing, animating stills | instructions; needs suitable tools |
+
+"Instructions" means there is no bundled code: the result depends on the image or video tools your Claude session actually has.
+
+The bundled renderers output **9:16, 1080x1920, 30 fps, under 3 minutes**. Other formats need another tool.
+
+## How to use it
+
+Say what you want or upload files:
+
+> a 45-second video about why bread rises, playful tone
+
+> edit this video, keep my audio, no subtitles
+
+> motion graphics inspired by this reference
+
+On first use it asks only what is not already clear: type of job, format, visual style, video language, subtitles and font, audio, and creative freedom. It talks to you in your language; new videos default to English unless you or your saved channel settings say otherwise.
+
+You approve the direction, the script before any paid narration, and the cuts before a final render.
 
 ## Profiles
 
@@ -14,79 +42,69 @@ Documented version: **6.0.0**
 | `product` | showing a product |
 | `tutorial` | how to do something |
 
-You can adjust one video or create your own profile: see [profiles.md](cinematic-story-studio/references/profiles.md).
+Adjust one video or create your own: [profiles.md](cinematic-story-studio/references/profiles.md). A `project.json` without a `profile` field uses the film rules.
 
-## What it does
+## Rules that never bend
 
-From the request ("next video", "a script about why bread rises") to the finished MP4:
-
-- picks the topic and researches the facts with sources;
-- writes the hook and script using the "curiosity first" method, and a linter checks the text;
-- prepares the narration (ElevenLabs), only after your approval, so no credits are wasted;
-- analyzes the footage, crops to 9:16, adds captions, creates the score and mixes;
-- runs quality control and delivers the file with a title and description;
-- records metrics and lessons for the next video.
-
-You only need to: **approve the topic, approve the script, upload the mp3 and the footage, review the video**.
+Truth, story before footage on new narrated videos, approval before spending credits, safe material, and honest delivery.
 
 ## Installation
 
-### In Claude (web or desktop)
+### Claude (web or desktop)
 
 1. Download this repository (**Code → Download ZIP**) and unzip it.
-2. Build the package: `python3 tools/package.py` (creates `dist/cinematic-story-studio-v6.0.0.skill`, which is a ZIP file).
-   Without Python, compress the `cinematic-story-studio/` folder into a ZIP (the whole folder, not just its contents).
-3. In Claude: **Customize → Skills → "+" → Create skill → Upload a skill**. If the file picker does not accept the `.skill` extension, rename it to `.zip`.
+2. Run `python3 tools/package.py`. It creates `dist/cinematic-story-studio-v7.1.1.skill`, which is a ZIP file. Without Python, zip the `cinematic-story-studio/` folder itself.
+3. In Claude: **Customize → Skills → "+" → Create skill → Upload a skill**. If the picker rejects `.skill`, rename it to `.zip`.
 
-Code execution must be enabled. Source: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
+Code execution must be enabled. See [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
-### In Claude Code
+### Claude Code
 
 Copy the folder to `~/.claude/skills/cinematic-story-studio/`.
 
-## Rendering requirements
+## Requirements
 
 | Item | Used for |
 |---|---|
 | `ffmpeg` and `ffprobe` 4.1+ | cutting, mixing, encoding |
 | Packages in `requirements.txt` | image analysis, alignment, captions, score |
-| Condensed font (Alvaro or Anton) | captions |
-| ElevenLabs connector | narration (consumes credits) |
+| A `.ttf` or `.otf` font | on-screen text (uploaded or installed) |
+| ElevenLabs connector (optional) | narration; consumes credits |
+| `faster-whisper` (optional) | transcription for editing; an SRT, VTT or JSON file works instead |
 
-`bash cinematic-story-studio/scripts/setup.sh [alvaro.zip]` installs what is missing. Note: it installs the packages **into the system Python** (`--break-system-packages`). Use a virtual machine or container if that is a problem.
+`bash cinematic-story-studio/scripts/setup.sh` installs what is missing into the **system Python** (`--break-system-packages`). Use a container or virtual machine if that is a problem.
 
-## First use
+## Subtitles
 
-Type something like this in Claude:
-
-> a 45-second video about why bread rises, playful tone
-
-Short creator guide: [GUIDE.md](cinematic-story-studio/GUIDE.md).
+`"captions": {"enabled": false}` in `project.json` removes speech subtitles. The opening `hook` and `end_card` are separate: leave them empty to remove all on-screen text.
 
 ## Documentation
 
 - [How it works](docs/how-it-works.md)
-- [How to customize it](docs/customizing.md)
+- [Customizing](docs/customizing.md)
+- [Quick guide](cinematic-story-studio/GUIDE.md)
+- [Changelog](cinematic-story-studio/CHANGELOG.md)
 
 ## Structure
 
 ```
 cinematic-story-studio/     the skill (this is what you install)
-  SKILL.md                  router: rules, stages and defaults
-  references/               script method, hooks, production, learning
+  SKILL.md                  router: capabilities, rules, workflows
+  references/               writing, production, editing, motion, image, profiles
   profiles/                 theme, duration and style presets
   scripts/                  Python and Bash pipeline
-  assets/                   templates and a ready example (Dark, 30 s)
-  tests/ evals/             code tests and script evaluation cases
+  assets/                   templates and an example
+  tests/ evals/             code tests and writing evaluation cases
 docs/                       documentation
-tools/package.py    builds the .skill file
+tools/package.py            builds the .skill file
 ```
 
 ## Known limitations
 
-- The 35 automated tests use **synthetic material**. The film workflow has been used by its creator to make videos; the new profiles have not yet been used in a real production, and the `evals/` cases have not been run with a model.
-- A `project.json` without a `profile` field uses the film rules.
-- Forced caption alignment uses an **English-only** model. For Portuguese, use `align.py project.json --method silence` (expected error of about 0.3 s).
-- **Copyright:** using studio footage carries a risk of Content ID claims and blocking. The skill guarantees neither fair use nor monetization.
-- The Alvaro font is commercial and is not included in this repository. Do not publish it here.
-- This repository has no license yet. Without one, others get no formal permission to reuse it.
+- The 53 automated tests use **synthetic material**.
+- The creator has made videos with the film workflow. The newer profiles, editing a real spoken video, and image workflows have not been validated in production, and `evals/` has not been run with a model.
+- Local transcription was not verified: the model download was blocked in the test environment.
+- Forced caption alignment is **English only**; other languages use silence anchors (about 0.3 s error). The linter's pace estimate covers English and PT-BR.
+- **Copyright:** third-party footage risks Content ID claims and blocking. No fair use or monetization guarantee.
+- Fonts such as Alvaro are commercial and are not included. Do not commit them.
+- This repository has no license yet, so others have no formal permission to reuse it.

@@ -2,17 +2,29 @@
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
+from captions import resolve_font
 
 def esc(p):
     return p.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
 
 def main(cfg):
+    require(cfg, "narration", "output")
+    text_layer = has_text_layer(cfg)
+    need_file(bpath(cfg, "jobs.json"), "run render.py first, and fix any problem it reports")
     jobs = json.load(open(bpath(cfg, "jobs.json")))
+    for j in jobs:
+        need_file(bpath(cfg, "shots", f"{j['i']:03d}.mp4"), "run render.py first, and fix any problem it reports")
+    if text_layer:
+        need_file(bpath(cfg, "captions.ass"), "run captions.py first (it also draws the hook and end card)")
+    need_file(bpath(cfg, "music.wav"), "run music.py first")
     narr = duration(cfg["narration"]); total = narr + END_SECONDS
     src = bpath(cfg, "src_h264.mp4")
     px, py, pw, ph = jobs[0]["pic"]
     still = bpath(cfg, "endframe.png")
-    run(["ffmpeg", "-v", "error", "-y", "-ss", str(cfg.get("end_frame_t", 1.0)), "-i", src, "-vf", f"crop={pw}:{ph}:{px}:{py}", "-frames:v", "1", still])
+    if os.path.exists(src) and cfg.get("footage"):
+        run(["ffmpeg", "-v", "error", "-y", "-ss", str(cfg.get("end_frame_t", 1.0)), "-i", src, "-vf", f"crop={pw}:{ph}:{px}:{py}", "-frames:v", "1", still])
+    else:  # motion graphics only: the end card sits on the last frame of the last scene
+        run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.2", "-i", bpath(cfg, "shots", f"{jobs[-1]['i']:03d}.mp4"), "-frames:v", "1", still])
     end = bpath(cfg, "end.mp4")
     run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", str(FPS), "-i", still, "-vf",
          "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:3,eq=brightness=-0.30:saturation=0.8,setsar=1,format=yuv420p",
@@ -28,32 +40,14 @@ def main(cfg):
          f"[1:a]volume=0.55,{fmt}[m];[0:a]{fmt},apad=whole_dur={total:.3f},asplit=2[n1][n2];"
          "[m][n1]sidechaincompress=threshold=0.02:ratio=9:attack=15:release=450[d];[n2][d]amix=inputs=2:weights='1 1':normalize=0[a]",
          "-map", "[a]", "-t", f"{total:.3f}", "-c:a", "pcm_f32le", premix])
-    target = cfg.get("target_lufs", -16.5); limit = 0.70
     mix = bpath(cfg, "mix.m4a")
-    gain = target - loudness(premix)[0]
-    for attempt in range(8):  # measure after AAC, because encoding moves the true peak
-        run(["ffmpeg", "-v", "error", "-y", "-i", premix, "-af",
-             f"volume={gain:.2f}dB,alimiter=limit={limit:.3f}:level=disabled:attack=5:release=60", "-ar", "44100", "-c:a", "aac", "-b:a", "128k", mix])
-        lufs, peak = loudness(mix)
-        if -16.9 <= lufs <= -16.1 and peak < -1.6:
-            break
-        if peak >= -1.6:
-            limit *= 10 ** (-(peak + 2.0) / 20)
-        gain += target - lufs
-    print(f"mix: {lufs} LUFS, true peak {peak} dBFS after {attempt + 1} pass(es)")
-    max_mb = cfg.get("max_mb", 30)
-    rate = (max_mb - 1.0) * 8 / total - 0.135
-    rate = min(rate, 6.0)
-    for attempt in range(4):
-        run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-i", mix, "-vf",
-             f"ass=filename='{esc(bpath(cfg, 'captions.ass'))}':fontsdir='{esc(os.path.dirname(cfg['font']['file']))}'",
-             "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", "22", "-maxrate", f"{rate:.3f}M",
-             "-bufsize", f"{2 * rate:.3f}M", "-pix_fmt", "yuv420p", "-profile:v", "high", "-c:a", "copy",
-             "-movflags", "+faststart", "-t", f"{total:.3f}", cfg["output"]])
-        mb = os.path.getsize(cfg["output"]) / 1e6
-        if mb < max_mb:
-            break
-        rate *= (max_mb - 1.0) / mb
+    master_audio(premix, mix, cfg.get("target_lufs", -16.5))
+    video_opts = []
+    if text_layer:
+        fpath, _ = resolve_font(cfg.get("font") or {})
+        video_opts = ["-vf", f"ass=filename='{esc(bpath(cfg, 'captions.ass'))}':fontsdir='{esc(os.path.dirname(fpath))}'"]
+    mb = encode_under_limit(["-i", raw, "-i", mix], video_opts + ["-map", "0:v", "-map", "1:a"],
+                            cfg["output"], total, cfg.get("max_mb", 30))
     print(f"{cfg['output']}: {mb:.1f} MB, expected {total:.2f} s. Run qc.py next.")
 
 if __name__ == "__main__":

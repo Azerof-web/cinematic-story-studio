@@ -62,3 +62,46 @@ Test status: self-test 27/27 on synthetic footage, including the full render, mi
 
 Test status: self-test 35/35 on synthetic material (8 new checks for profiles and caption style). evals/ cases E07-E08 added, not run with a model. New profiles not yet used on a real production.
 - Creator guide renamed from GUIA_PT.md to GUIDE.md and written in English. Older entries keep the old name.
+
+## 6.1.0 (2026-12-08)
+**What:** editing the creator's own video, motion graphics, and two fixes. **Why:** creator request after the 6.0.0 test run.
+- New: scripts/edit.py (transcribe or import SRT/VTT/JSON, propose cuts, approval gate, render keeping the original audio, speech captions); references/editing.md.
+- New: scripts/motion.py (title, number, list, compare), usable as plan.json shots or edit inserts; motion-only videos need no footage; references/motion.md.
+- Fixed: align.py defaulted to English-only forced alignment for every language; it now picks silence anchors for other languages and refuses forced with a clear message. Syllable count includes Portuguese accented vowels.
+- Fixed: running a step before the one it depends on raised FileNotFoundError; it now names the step to run.
+- Refactor: loudness mastering and final encode moved to common.py, shared by assemble.py and edit.py.
+
+Test status: self-test 48/48 on synthetic material. NOT verified: faster-whisper transcription (the model download was blocked in the test environment), editing a real spoken video (lip sync, filler cuts), the ElevenLabs JSON against a live export.
+
+## 7.0.0 (2026-12-08)
+**What:** expanded the studio from a short-video-focused workflow into an audiovisual director/orchestrator covering video, standalone image editing, image-to-video and reference-led motion design. **Why:** creator-approved scope expansion.
+- Reworked SKILL.md around job routing, first-use intake, durable preference handling, selective reference loading, tool/skill discovery and cost-aware execution.
+- Added `references/visual-language.md`: systematic reverse engineering of composition, typography, motion, transitions, rhythm, lighting, colour, texture, effects, audio relationship and continuity; converts findings into an executable visual specification.
+- Added `references/image-workflows.md`: standalone still-image editing, tool selection, source protection, preview/QC and image-to-video planning.
+- Expanded GUIDE.md with the new capabilities and reference-led workflow.
+- Preserved the existing profiles and short-video scripts. Explicitly documented that the bundled video/motion renderers remain 9:16, 1080x1920, 30 fps and short-form oriented; alternate formats and semantic image editing require a suitable tool discovered in the current environment.
+- No new image-generation or advanced retouching backend is bundled. The skill must discover real available tools and must not claim unsupported edits.
+
+Validation: package structure and archive integrity checked. Existing Python self-tests were not rerun because this change modifies orchestration/documentation, not the video scripts; existing v6.1.0 test result remains 48/48 on synthetic material, with its previously documented real-footage and live-connector limitations.
+
+
+## 7.1.0 (2026-12-08)
+**What:** English-first internal operation, explicit video-language selection, and configurable subtitle/font intake. **Why:** creator testing identified the need to standardise the skill's internal language while allowing multilingual deliverables and user-controlled typography.
+- Internal skill instructions, schemas and technical prompts are explicitly maintained in English. English is the default video language, not a restriction; the requested output language is stored per project and must be supported by the chosen writing/voice/transcription tools.
+- First-use intake now asks whether subtitles are wanted. If yes, the user can upload a `.ttf`/`.otf` font or select a font verified in the current Claude runtime.
+- Added `captions.enabled` and `captions.font_source` to the example project config and language/subtitle/font preferences to living memory.
+- `assemble.py` and `edit.py` now skip caption generation and burn-in when `captions.enabled` is false. Legacy projects without this field retain the previous captions-on behavior.
+- Updated production guidance and quick guide with font discovery, verification and multilingual limitations.
+
+Validation: all bundled Python scripts pass `py_compile`; a synthetic 4-second edit with subtitles disabled rendered successfully without a font or caption file. The complete legacy self-test exceeded the available execution window and is not claimed as passing. Multilingual transcription/forced alignment and font rendering still depend on the tools and fonts actually available in the runtime.
+
+## 7.1.1 (2026-12-08)
+**What:** fixes found in a review of 7.1.0. **Why:** creator request.
+- Fixed: SKILL.md description was invalid YAML (unquoted ": ").
+- Fixed: editing with subtitles off plus a motion insert failed in ffmpeg (`-map` label without brackets).
+- Fixed: subtitles off also removed the hook and end-card text. It now removes speech subtitles only.
+- Fixed: the 7.1.0 subtitles-off test wrote a plan file that edit.py never reads.
+- Restored in SKILL.md: rules that never bend (truth, story before footage, approval before spending, safe material, honest delivery), the profile rules pointer, and Portuguese trigger phrases. "Story before footage" is now scoped to new narrated videos.
+- `captions.font_source` documented as a record only.
+
+Test status: self-test 53/53 on synthetic material. Still not verified: local transcription model, editing a real spoken video, image editing and image-to-video (instructions only, no bundled code).
