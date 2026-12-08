@@ -1,0 +1,11 @@
+{
+  "title_last": false,
+  "curiosity": false,
+  "chronology_check": false,
+  "max_names": null,
+  "beat_share": null,
+  "formats": {"short": [30, 60], "medium": [60, 120], "long": [120, 179]},
+  "allow_phrases": ["here we see", "as we see", "in this scene", "on screen"],
+  "banned_phrases": [],
+  "style": {"caption_colour": "#FFFFFF", "max_words": 3}
+}

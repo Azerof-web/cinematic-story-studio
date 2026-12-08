@@ -38,7 +38,17 @@ def fit(font, text, size, maxw=MAXW, spacing=0):
     w = font.getlength(text) + spacing * len(text)
     return size if w <= maxw else int(size * maxw / w)
 
+def ass_colour(value):
+    """'#RRGGBB' -> ASS '&H00BBGGRR'."""
+    m = re.fullmatch(r"#?([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})", str(value))
+    if not m:
+        sys.exit(f"style.caption_colour must look like #RRGGBB, got: {value}")
+    r, g, b = (x.upper() for x in m.groups())
+    return f"&H00{b}{g}{r}"
+
 def main(cfg):
+    look = profile(cfg)["style"]
+    colour, max_words = ass_colour(look["caption_colour"]), int(look["max_words"])
     a = json.load(open(bpath(cfg, "align.json")))
     f = cfg["font"]; size = f.get("size", 148)
     fpath, name = resolve_font(f)
@@ -49,7 +59,7 @@ def main(cfg):
         if cur and font.getlength(" ".join(x["t"] for x in cur + [item])) > MAXW:
             chunks.append(cur); cur = []
         cur.append(item)
-        if len(cur) >= 3 or re.search(PUNCT, item["t"]):
+        if len(cur) >= max_words or re.search(PUNCT, item["t"]):
             chunks.append(cur); cur = []
     if cur:
         chunks.append(cur)
@@ -82,7 +92,7 @@ def main(cfg):
     head = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "ScaledBorderAndShadow: yes", "WrapStyle: 2", "",
             "[V4+ Styles]",
             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-            style("Cap", size, "&H00FFFFFF", 1, 5, 2, 520), style("Hook", 120, "&H00E8F0FF", 10, 5, 8, 300),
+            style("Cap", size, colour, 1, 5, 2, 520), style("Hook", 120, "&H00E8F0FF", 10, 5, 8, 300),
             style("E1", 96, "&H00E8F0FF", 14, 4, 5, 0), style("E2", 190, "&H00FFFFFF", 4, 6, 5, 0), style("E3", 84, "&H00E8F0FF", 12, 4, 5, 0),
             "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     open(bpath(cfg, "captions.ass"), "w", encoding="utf-8").write("\n".join(head + events) + "\n")

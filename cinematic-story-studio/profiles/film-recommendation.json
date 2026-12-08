@@ -1,0 +1,12 @@
+{
+  "title_last": true,
+  "curiosity": true,
+  "chronology_check": true,
+  "max_names": 4,
+  "beat_share": {"HOOK+PREMISE": [15, 20, 5], "CHARACTER": [10, 15, 5], "INCIDENT": [13, 17, 8],
+                 "DEVELOPMENT": [25, 30, 5], "ESCALATION": [13, 17, 8], "CLOSE": [8, 12, 8]},
+  "formats": {"short": [28, 35], "film": [90, 170], "series": [100, 180]},
+  "allow_phrases": [],
+  "banned_phrases": [],
+  "style": {"caption_colour": "#FFFFFF", "max_words": 3}
+}

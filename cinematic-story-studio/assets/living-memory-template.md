@@ -2,10 +2,11 @@
 
 ## Channel
 status: | URL: | baseline:
-language: | default format: |
+language: | default profile: | default format: |
+theme: | audience: | tone/style: | voice: |
 
 ## Video index
-| # | work | format | words/s | title | hook | file | status | published | metrics |
+| # | theme | profile | format | words/s | title | hook | file | status | published | metrics |
 
 ## Audio registry (one request, one generation)
 | asset | date | credits | flow / node / session / generation | status |

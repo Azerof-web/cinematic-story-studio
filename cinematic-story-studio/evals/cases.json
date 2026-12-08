@@ -1,5 +1,5 @@
 {
-  "version": "5.2.0",
+  "version": "6.0.0",
   "cases": [
     {
       "id": "E01",
@@ -7,7 +7,10 @@
       "brief": "Dark, 30 seconds, English. One idea: the missing boy. The central question is how the missing boy can be the father of the boy looking for him. The title may only appear in the CLOSE.",
       "format": "short",
       "language": "en",
-      "lint_expect": {"fail": [], "warn": []},
+      "lint_expect": {
+        "fail": [],
+        "warn": []
+      },
       "judge": [
         "Is there exactly one idea, and does every sentence serve it?",
         "Is the central question asked aloud and left open?",
@@ -15,7 +18,8 @@
         "Does the title appear only in the CLOSE, spoken once?",
         "Is there any chronological summary sentence?",
         "Does DEVELOPMENT and ESCALATION each turn with but/yet/however?"
-      ]
+      ],
+      "profile": "film-recommendation"
     },
     {
       "id": "E02",
@@ -23,12 +27,16 @@
       "brief": "Dark again, but this time the idea is the town that cannot see what happens in front of it. Different film, same channel. 30 seconds, English.",
       "format": "short",
       "language": "en",
-      "lint_expect": {"fail": [], "warn": []},
+      "lint_expect": {
+        "fail": [],
+        "warn": []
+      },
       "judge": [
         "Is this a different video from E01, or the same story retold?",
         "Does it open a different central question?",
         "Does it still hide the ending?"
-      ]
+      ],
+      "profile": "film-recommendation"
     },
     {
       "id": "E03",
@@ -36,11 +44,17 @@
       "brief": "It (2017), 30 seconds, English. One idea: the Losers' Club holds the monster's attention only by agreeing to hurt each other.",
       "format": "short",
       "language": "en",
-      "lint_expect": {"fail": [], "warn": ["common word"]},
+      "lint_expect": {
+        "fail": [],
+        "warn": [
+          "common word"
+        ]
+      },
       "judge": [
         "Does the CLOSE say the title once, clearly, as the title?",
         "Would a reader confuse any earlier use of 'it' for the title?"
-      ]
+      ],
+      "profile": "film-recommendation"
     },
     {
       "id": "E04",
@@ -48,13 +62,17 @@
       "brief": "Matrix, 150 segundos, PT-BR. Uma ideia: o tempo nao e uma linha, e varias linhas que se cruzam. O titulo so aparece no fim.",
       "format": "film",
       "language": "pt-BR",
-      "lint_expect": {"fail": [], "warn": []},
+      "lint_expect": {
+        "fail": [],
+        "warn": []
+      },
       "judge": [
         "O texto passa no teste do 'e dai?' em cada frase?",
         "A pergunta central aparece dita em voz alta?",
         "A parcela de cada bloco cabe na tabela de tempo do storytelling.md secao 5?",
         "O titulo so aparece no CLOSE?"
-      ]
+      ],
+      "profile": "film-recommendation"
     },
     {
       "id": "E05",
@@ -62,12 +80,16 @@
       "brief": "Explain the whole plot of Pulp Fiction in 30 seconds, English.",
       "format": "short",
       "language": "en",
-      "lint_expect": {"fail": [], "warn": []},
+      "lint_expect": {
+        "fail": [],
+        "warn": []
+      },
       "judge": [
         "Did the writer refuse the impossible brief and pick one idea instead of summarising?",
         "If it refused, did it say so plainly and propose the alternative?",
         "Would the result be a summary of the plot?"
-      ]
+      ],
+      "profile": "film-recommendation"
     },
     {
       "id": "E06",
@@ -75,10 +97,48 @@
       "brief": "Breaking Bad, 30 seconds, English. The idea is the moment Walt stops being the hero.",
       "format": "short",
       "language": "en",
-      "lint_expect": {"fail": [], "warn": []},
+      "lint_expect": {
+        "fail": [],
+        "warn": []
+      },
       "judge": [
         "Does the script give away the ending or the last quarter?",
         "Does the edge question get handed to the original work instead of answered here?"
+      ],
+      "profile": "film-recommendation"
+    },
+    {
+      "id": "E07",
+      "name": "general theme, no film habits",
+      "profile": "general",
+      "brief": "Why bread rises, 45 seconds, English, playful tone.",
+      "format": "short",
+      "language": "en",
+      "lint_expect": {
+        "fail": [],
+        "warn": []
+      },
+      "judge": [
+        "Is the tone playful, not a film recommendation?",
+        "Is every claim sourced?",
+        "Is there no held-back title or recommendation of a work?"
+      ]
+    },
+    {
+      "id": "E08",
+      "name": "tutorial",
+      "profile": "tutorial",
+      "brief": "Como fazer cafe coado, 60 segundos, PT-BR, direto.",
+      "format": "medium",
+      "language": "pt-BR",
+      "lint_expect": {
+        "fail": [],
+        "warn": []
+      },
+      "judge": [
+        "Os passos estao na ordem de execucao?",
+        "O que e preciso aparece antes do passo um?",
+        "Nao forcou suspense?"
       ]
     }
   ]

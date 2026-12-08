@@ -1,0 +1,11 @@
+{
+  "title_last": false,
+  "curiosity": true,
+  "chronology_check": true,
+  "max_names": null,
+  "beat_share": null,
+  "formats": {"short": [15, 40], "medium": [40, 90]},
+  "allow_phrases": ["on screen"],
+  "banned_phrases": ["best on the market", "guaranteed results", "o melhor do mercado", "resultado garantido"],
+  "style": {"caption_colour": "#FFFFFF", "max_words": 3}
+}

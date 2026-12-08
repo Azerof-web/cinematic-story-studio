@@ -1,4 +1,4 @@
-"""Gera dist/cinematic-story-studio-v<VERSION>.skill (um ZIP com a pasta da skill na raiz)."""
+"""Builds dist/cinematic-story-studio-v<VERSION>.skill (a ZIP with the skill folder at its root)."""
 import pathlib, zipfile
 
 root = pathlib.Path(__file__).resolve().parent.parent

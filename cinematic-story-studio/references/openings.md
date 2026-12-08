@@ -1,5 +1,7 @@
 # Openings: promise, first seconds, retention loops
 
+Works for any theme. Title-last, "the original work" and "ending" apply to profiles that withhold them (film); elsewhere the video itself pays its loops. Skip the loop map when `curiosity` is off.
+
 Adapted from a creator's long-form intro framework (video transcript supplied by the creator, 2026-12-04), reworked for Shorts and this channel. Its numbers and effects are one creator's claims: treat them as hypotheses (E-list in living memory) until our own data says otherwise.
 
 ## What differs in Shorts

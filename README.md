@@ -1,12 +1,24 @@
 # Cinematic Story Studio
 
-A Claude skill that produces **vertical (9:16) YouTube Shorts retelling a film or series the way a friend would recommend it**: it tells the essentials, stops before the payoff and only reveals the title of the work at the end.
+A Claude skill that produces **vertical (9:16) short videos on any theme, length (under 3 minutes) and style**, on one shared script structure and production pipeline.
 
-Documented version: **5.2.0**
+Documented version: **6.0.0**
+
+## Profiles
+
+| Profile | For |
+|---|---|
+| `general` | any theme |
+| `film-recommendation` | films and series like a friend recommends them: no spoilers, title at the end |
+| `curiosities` | facts, history, science |
+| `product` | showing a product |
+| `tutorial` | how to do something |
+
+You can adjust one video or create your own profile: see [profiles.md](cinematic-story-studio/references/profiles.md).
 
 ## What it does
 
-From the request ("next video", "script about Dark") to the finished MP4:
+From the request ("next video", "a script about why bread rises") to the finished MP4:
 
 - picks the topic and researches the facts with sources;
 - writes the hook and script using the "curiosity first" method, and a linter checks the text;
@@ -15,14 +27,14 @@ From the request ("next video", "script about Dark") to the finished MP4:
 - runs quality control and delivers the file with a title and description;
 - records metrics and lessons for the next video.
 
-You only need to: **approve the title, approve the script, upload the mp3 and the footage, review the video**.
+You only need to: **approve the topic, approve the script, upload the mp3 and the footage, review the video**.
 
 ## Installation
 
 ### In Claude (web or desktop)
 
 1. Download this repository (**Code → Download ZIP**) and unzip it.
-2. Build the package: `python3 ferramentas/empacotar.py` (creates `dist/cinematic-story-studio-v5.2.0.skill`, which is a ZIP file).
+2. Build the package: `python3 tools/package.py` (creates `dist/cinematic-story-studio-v6.0.0.skill`, which is a ZIP file).
    Without Python, compress the `cinematic-story-studio/` folder into a ZIP (the whole folder, not just its contents).
 3. In Claude: **Customize → Skills → "+" → Create skill → Upload a skill**. If the file picker does not accept the `.skill` extension, rename it to `.zip`.
 
@@ -47,14 +59,14 @@ Copy the folder to `~/.claude/skills/cinematic-story-studio/`.
 
 Type something like this in Claude:
 
-> a 30-second script about Dark
+> a 45-second video about why bread rises, playful tone
 
-Short creator guide (in Portuguese): [GUIA_PT.md](cinematic-story-studio/GUIA_PT.md).
+Short creator guide: [GUIDE.md](cinematic-story-studio/GUIDE.md).
 
 ## Documentation
 
-- [How it works](docs/como-funciona.md) (in Portuguese)
-- [How to customize it](docs/como-personalizar.md) (in Portuguese)
+- [How it works](docs/how-it-works.md)
+- [How to customize it](docs/customizing.md)
 
 ## Structure
 
@@ -62,16 +74,18 @@ Short creator guide (in Portuguese): [GUIA_PT.md](cinematic-story-studio/GUIA_PT
 cinematic-story-studio/     the skill (this is what you install)
   SKILL.md                  router: rules, stages and defaults
   references/               script method, hooks, production, learning
+  profiles/                 theme, duration and style presets
   scripts/                  Python and Bash pipeline
   assets/                   templates and a ready example (Dark, 30 s)
   tests/ evals/             code tests and script evaluation cases
 docs/                       documentation
-ferramentas/empacotar.py    builds the .skill file
+tools/package.py    builds the .skill file
 ```
 
 ## Known limitations
 
-- The 27 automated tests pass, but they use **synthetic material**. According to the CHANGELOG, the skill has not yet been used in a real production, and the `evals/` cases have not been run with a model.
+- The 35 automated tests use **synthetic material**. The film workflow has been used by its creator to make videos; the new profiles have not yet been used in a real production, and the `evals/` cases have not been run with a model.
+- A `project.json` without a `profile` field uses the film rules.
 - Forced caption alignment uses an **English-only** model. For Portuguese, use `align.py project.json --method silence` (expected error of about 0.3 s).
 - **Copyright:** using studio footage carries a risk of Content ID claims and blocking. The skill guarantees neither fair use nor monetization.
 - The Alvaro font is commercial and is not included in this repository. Do not publish it here.

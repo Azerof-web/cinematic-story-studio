@@ -51,3 +51,14 @@ Hardening pass. **What:** the environment and the linter now fail soft, and the 
 - assets/project.example.json gained `work_title`, `format`, `facts` and `memory_path`; the Dark example gained `work_title` and `format` and still lints clean with zero warnings.
 
 Test status: self-test 27/27 on synthetic footage, including the full render, mix, loudness and QC chain (H.264/AAC, 1080x1920, 30 fps, -16,5 LUFS, true peak -3,1 dBFS, faststart, no black stretches). The linter on assets/example-dark-30s reports no FAIL and no WARN. **Not verified:** `align.py --method forced` (pocketsphinx could not be installed: no PyPI access in the verification sandbox), the Alvaro metrics (Alvaro is commercially licensed; a condensed system font stood in), and any real production video — the pipeline ran on synthetic footage only, so the 5.0.0 note "not yet run on a real production" still stands. The six evals/ cases have been written but **not run with a model**.
+
+## 6.0.0 (2026-12-08)
+**What:** the studio is no longer only a film recommender. Theme, duration and style are set by profiles over the same six beats and pipeline. **Why:** creator decision of 2026-12-08, approving which rules stay universal and which become profile options.
+- New: profiles/ (general, film-recommendation, curiosities, product, tutorial); project.json `profile`, `rules`, `style`, `target_seconds`, `words_per_second`; user profile files.
+- Rules that never bend are now: truth, story before footage, script approval before audio, safe material, honest delivery. Title-last, withheld ending, curiosity method, friend tone and "narration never describes the screen" are set by the profile.
+- Film rules moved to references/profile-film-recommendation.md; new references/profiles.md.
+- Compatibility: a project.json without `profile` uses film-recommendation. Skill name unchanged.
+- Unchanged: 9:16, under 180 s, six beat headers.
+
+Test status: self-test 35/35 on synthetic material (8 new checks for profiles and caption style). evals/ cases E07-E08 added, not run with a model. New profiles not yet used on a real production.
+- Creator guide renamed from GUIA_PT.md to GUIDE.md and written in English. Older entries keep the old name.

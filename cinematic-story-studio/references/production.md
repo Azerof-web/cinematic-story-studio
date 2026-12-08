@@ -10,7 +10,7 @@ Ask for: approved mp3, footage, optional `alvaro.zip`. Make a work directory, co
 - A condensed font. `captions.py` falls back to any condensed font on the machine and prints which one it used; check that line before the render looks wrong.
 
 ## 2. Visual direction
-Footage serves the meaning of each beat: faces for emotion, wides for setting, objects and places for ideas. Order is free. Show change: clue, reaction, threat, consequence, shift of power. Cut with intensity, not a quota. Never put a character name over an unidentified face; unidentified shots are mood only. Never use late-plot, contradicting, graphic or name-revealing (before CLOSE) shots. When footage does not fit: another shot, motion graphics, or generated imagery (price first, label in the note).
+Footage serves the meaning of each beat: faces for emotion, wides for setting, objects and places for ideas. Order is free. Show change: clue, reaction, threat, consequence, shift of power. Cut with intensity, not a quota. Never put a character name over an unidentified face; unidentified shots are mood only. Never use contradicting or graphic shots; in the film profile, no late-plot or name-revealing (before CLOSE) shots either. When footage does not fit: another shot, motion graphics, or generated imagery (price first, label in the note).
 
 ## 3. Footage and budget
 `analyze_footage.py` makes a short-GOP H.264 working copy (OpenCV cannot read AV1; bad seeks otherwise), detects the picture area, lists cuts, and writes contact sheets of first/middle/last frames.

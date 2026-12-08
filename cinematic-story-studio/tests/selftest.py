@@ -105,6 +105,24 @@ r = py("lint_script.py", variant("pt", lines=pt, language="pt-BR", work_title="S
 check("lint catches a two-step chronological chain in PT-BR",
       r.returncode == 0 and "chronological chain" in r.stdout, r)
 
+# --- v6.0.0: profiles ---
+r = py("lint_script.py", variant("gen", profile="general", work_title="", reveal_terms=[], video_title="Night Pay"))
+check("general profile does not require a work title", r.returncode == 0 and "title-last" not in r.stdout, r)
+r = py("lint_script.py", variant("tut", profile="tutorial", lines=[lines[0], "First, open the app. Then press the button.",
+       "On screen you will find the menu.", "Next, pick a file.", "Then save it.", "Done. Night Pay."]))
+check("tutorial profile allows step order and screen references", r.returncode == 0 and "chronological" not in r.stdout, r)
+r = py("lint_script.py", variant("secs", profile="general", target_seconds=[100, 120]))
+check("target_seconds overrides the format band", r.returncode == 0 and "target_seconds expects 100-120" in r.stdout, r)
+r = py("lint_script.py", variant("over", profile="general", rules={"title_last": True}, video_title="Night Pay Explained"))
+check("project rules override the profile", r.returncode == 1 and "title-last" in r.stdout, r)
+r = py("lint_script.py", variant("nop", profile="does-not-exist"))
+check("unknown profile is reported with the available ones", r.returncode == 1 and "Available" in r.stderr, r)
+r = py("lint_script.py", variant("typo", profile="general", rules={"titel_last": True}))
+check("a misspelled rule is rejected", r.returncode == 1 and "unknown profile setting" in r.stderr, r)
+json.dump(dict(json.load(open(os.path.join(ROOT, "profiles", "general.json"))), max_names=1), open("mine.json", "w"))
+r = py("lint_script.py", variant("own", profile="mine.json", characters=["A", "B"]))
+check("a user's own profile file is read", r.returncode == 1 and "more than 1 named" in r.stdout, r)
+
 # setup.sh must not abort when a dependency cannot be installed.
 fake = os.path.join(d, "fakebin"); os.makedirs(fake, exist_ok=True)
 open(os.path.join(fake, "pip"), "w").write("#!/bin/sh\nexit 1\n")
@@ -145,6 +163,11 @@ r = py("render.py", "project.json"); check("render with exact frame counts, slow
 for name in ("captions.py", "music.py", "assemble.py"):
     r = py(name, "project.json"); check(name, r.returncode == 0, r)
 r = py("qc.py", "project.json"); print(r.stdout); check("quality gate passes", r.returncode == 0, r)
+json.dump(dict(base, style={"caption_colour": "#FFE600", "max_words": 1}), open("look.json", "w"))
+r = py("captions.py", "look.json")
+ass = open("build/captions.ass", encoding="utf-8").read()
+cap = [x.split(",,0,0,0,,")[1] for x in ass.splitlines() if x.startswith("Dialogue: 0,")]
+check("caption colour and words per caption follow the style", r.returncode == 0 and "&H0000E6FF" in ass and all(" " not in x for x in cap), r)
 # A missing font must be reported, not raised as a bare OSError.
 json.dump(dict(base, font={"name": "Missing", "file": "/nonexistent/font.ttf", "size": 148}), open("nofont.json", "w"))
 r = py("captions.py", "nofont.json")

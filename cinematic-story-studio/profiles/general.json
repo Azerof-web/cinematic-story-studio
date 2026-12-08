@@ -1,0 +1,11 @@
+{
+  "title_last": false,
+  "curiosity": true,
+  "chronology_check": true,
+  "max_names": null,
+  "beat_share": null,
+  "formats": {"short": [15, 60], "medium": [60, 120], "long": [120, 179]},
+  "allow_phrases": [],
+  "banned_phrases": [],
+  "style": {"caption_colour": "#FFFFFF", "max_words": 3}
+}

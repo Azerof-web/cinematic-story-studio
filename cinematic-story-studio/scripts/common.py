@@ -24,6 +24,37 @@ def load(path):
     os.makedirs(cfg["build"], exist_ok=True)
     return cfg
 
+PROFILE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "profiles")
+# A project written before profiles existed keeps the behaviour it was written for.
+LEGACY_PROFILE = "film-recommendation"
+
+def _read_json(path):
+    try:
+        return json.load(open(path, encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        sys.exit(f"profile is not valid JSON ({path}): {e}")
+
+def profile(cfg):
+    """Rules and style for this video: general.json, then the chosen profile, then project.json overrides.
+    `profile` is a name in profiles/ or a path to a .json file, relative to the project folder."""
+    name = str(cfg.get("profile") or LEGACY_PROFILE)
+    if name.endswith(".json"):
+        path = os.path.join(cfg.get("base", "."), name)
+    else:
+        path = os.path.join(PROFILE_DIR, name + ".json")
+    if not os.path.exists(path):
+        have = sorted(f[:-5] for f in os.listdir(PROFILE_DIR) if f.endswith(".json"))
+        sys.exit(f"profile not found: {name}. Available: {', '.join(have)}, or give a path to your own .json")
+    out = _read_json(os.path.join(PROFILE_DIR, "general.json"))
+    for layer in (_read_json(path), cfg.get("rules") or {}, {"style": cfg.get("style") or {}}):
+        unknown = sorted(set(layer) - set(out))
+        if unknown:
+            sys.exit("unknown profile setting(s): " + ", ".join(unknown))
+        for k, v in layer.items():
+            out[k] = dict(out[k], **v) if k == "style" else v
+    out["name"] = name
+    return out
+
 def require(cfg, *keys):
     """Stop with a readable message instead of a KeyError traceback."""
     missing = [k for k in keys if not cfg.get(k)]

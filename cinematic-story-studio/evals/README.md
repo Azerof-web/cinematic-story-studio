@@ -6,7 +6,7 @@ against what the skill says it should do.
 
 ## How to run
 1. Load the skill (SKILL.md + references/).
-2. Give the model the `brief` of one case, with the format and language the case asks for.
+2. Give the model the `brief` of one case, with the profile, format and language the case asks for.
 3. The model must return a script package (templates.md) and a `project.json`.
 4. Run `python3 -I scripts/lint_script.py project.json` and compare with `lint_expect`.
 5. Answer the `judge` questions yourself, reading the script aloud. A case passes only when the

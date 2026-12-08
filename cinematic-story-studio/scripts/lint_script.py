@@ -11,12 +11,6 @@ BANNED = ["in this video", "like and subscribe", "spoiler alert", "you won't bel
 TURN_WORDS = ["but", "yet", "however", "mas", "contudo", "porém", "no entanto"]
 WPS_BY_LANG = {"en": 2.9, "pt-BR": 3.2, "pt": 3.2}
 
-# storytelling.md §5 beat shares: (min %, max %, tolerance in points). The beats the doc marks with ~ are
-# approximate and get a wider tolerance, so the check catches a beat that took over, not a near miss.
-BEAT_SHARE = {"HOOK+PREMISE": (15, 20, 5), "CHARACTER": (10, 15, 5), "INCIDENT": (13, 17, 8),
-              "DEVELOPMENT": (25, 30, 5), "ESCALATION": (13, 17, 8), "CLOSE": (8, 12, 8)}
-# SKILL.md Defaults: total seconds, end card included.
-FORMATS = {"short": (28, 35), "film": (90, 170), "series": (100, 180)}
 # Titles that are ordinary words too ("It", "Her", "Up", "Dark"). No automatic check can tell the title from
 # the word, so these are reported for a human look instead of blocking the script.
 COMMON_TITLE_WORDS = {"it", "her", "him", "his", "us", "up", "on", "out", "no", "yes", "the", "a", "an",
@@ -51,6 +45,8 @@ def lint(cfg):
     names = [n for n, _ in beats]
     body = "\n\n".join(t for _, t in beats)
     fails, warns = [], []
+    rules = profile(cfg)
+    formats = rules["formats"]
     if names != BEATS:
         fails.append("beats must be exactly, in order: " + ", ".join(BEATS))
     if any(not t for _, t in beats):
@@ -58,11 +54,13 @@ def lint(cfg):
     # Title-last: work_title is the work's name; reveal_terms is the list of names that must not appear early.
     terms = [str(t).strip() for t in cfg.get("reveal_terms", []) if str(t).strip()]
     title = str(cfg.get("work_title") or "").strip()
-    if not title and terms:
+    if not rules["title_last"]:
+        title, terms = "", []
+    elif not title and terms:
         title = terms[0]
         warns.append("work_title is not set: using reveal_terms[0] as the work title. Set work_title in "
                      "project.json so the order of reveal_terms does not change the check.")
-    if not title:
+    if rules["title_last"] and not title:
         fails.append("work_title is empty: title-last cannot be checked")
     close = " ".join(t for n, t in beats if n == "CLOSE")
     early = [("beat " + n, t) for n, t in beats if n != "CLOSE"]
@@ -79,67 +77,74 @@ def lint(cfg):
     if title and not has(title, close):
         msg = f"title-last: the work title '{title}' is never revealed in CLOSE"
         (warns if is_common_title(title) else fails).append(msg)
-    for b in BANNED:
+    allowed = {p.lower() for p in rules["allow_phrases"]}
+    for b in [p for p in BANNED if p not in allowed] + rules["banned_phrases"]:
         if has(b, body):
             fails.append("banned phrase: " + b)
     if "\u00d7" in " ".join(cfg.get("hook", [])) + body:
         fails.append("use the letter X, not the multiplication sign")
     if len(cfg.get("hook", [])) > 2:
         fails.append("hook text: at most two lines")
-    if len(cfg.get("characters", [])) > 4:
-        fails.append(f"more than 4 named characters listed ({len(cfg['characters'])})")
+    max_names = rules["max_names"]
+    if max_names and len(cfg.get("characters", [])) > max_names:
+        fails.append(f"more than {max_names} named characters listed ({len(cfg['characters'])})")
     # Curiosity sheet (templates.md): warn, do not fail, so old projects still lint.
-    for field in ("one_idea", "central_question", "last_line"):
+    curious = rules["curiosity"]
+    for field in ("one_idea", "central_question", "last_line") if curious else ():
         if not str(cfg.get(field, "")).strip():
             warns.append(f"curiosity sheet: '{field}' is empty in project.json (storytelling.md §2)")
     last_line = str(cfg.get("last_line", "")).strip()
-    if last_line and last_line.rstrip(".!?") not in close:
+    if curious and last_line and last_line.rstrip(".!?") not in close:
         warns.append("curiosity sheet: last_line (written first) does not appear in CLOSE")
     # Pace depends on narration language (SKILL.md Defaults).
     lang = str(cfg.get("language", "en"))
     if lang not in WPS_BY_LANG:
         warns.append(f"language '{lang}' is not known; using 2.9 words/s")
-    wps = WPS_BY_LANG.get(lang, 2.9)
+    wps = float(cfg.get("words_per_second") or WPS_BY_LANG.get(lang, 2.9))
     n = len(words(body))
     total = n / wps + END_SECONDS
     if total >= 180:
         fails.append(f"estimated {total:.0f} s: Shorts must stay under 180 s")
     elif total > 172:
         warns.append(f"estimated {total:.0f} s leaves little margin under 180 s")
-    # Format band (SKILL.md Defaults). A duration that fits no band is a missing decision, not a style choice.
+    # Duration: an explicit target_seconds wins over the profile's named format bands.
     fmt = str(cfg.get("format", "")).strip().lower()
-    if fmt and fmt not in FORMATS:
-        warns.append(f"format '{fmt}' is not one of: " + ", ".join(FORMATS))
+    target = cfg.get("target_seconds")
+    bands = ", ".join(f"{k} {lo}-{hi}" for k, (lo, hi) in formats.items())
+    if target:
+        lo, hi = target
+        if not (lo - 1 <= total <= hi + 1):
+            warns.append(f"target_seconds expects {lo}-{hi} s; this script is {total:.1f} s")
+    elif fmt and fmt not in formats:
+        warns.append(f"format '{fmt}' is not one of: " + ", ".join(formats))
     elif fmt:
-        lo, hi = FORMATS[fmt]
+        lo, hi = formats[fmt]
         if not (lo - 1 <= total <= hi + 1):
             warns.append(f"format '{fmt}' expects {lo}-{hi} s; this script is {total:.1f} s")
-    elif not any(lo <= total <= hi for lo, hi in FORMATS.values()):
-        near = min(min(abs(total - lo), abs(total - hi)) for lo, hi in FORMATS.values())
-        warns.append(f"estimated {total:.0f} s fits no format band (short {FORMATS['short'][0]}-{FORMATS['short'][1]}, "
-                     f"film {FORMATS['film'][0]}-{FORMATS['film'][1]}, series {FORMATS['series'][0]}-{FORMATS['series'][1]}; "
-                     f"closest is {near:.0f} s away). Set format in project.json.")
-    # Beat shares (storytelling.md §5). A beat that ate the script is the failure the linter can catch.
+    elif not any(lo <= total <= hi for lo, hi in formats.values()):
+        warns.append(f"estimated {total:.0f} s fits no format band ({bands}). Set format or target_seconds in project.json.")
+    # Beat shares, only when the profile defines them.
+    shares = rules["beat_share"] or {}
     for name, text in beats:
-        if name in BEAT_SHARE:
+        if name in shares:
             pct = 100 * len(words(text)) / max(n, 1)
-            lo, hi, tol = BEAT_SHARE[name]
+            lo, hi, tol = shares[name]
             if max(lo - pct, pct - hi, 0) > tol:
                 warns.append(f"beat share: {name} is {pct:.0f}% of the script (target {lo}-{hi}%)")
     # Named characters counted from the text, not from the JSON list.
     named = named_in_text(body)
-    if len(named) > 4:
+    if max_names and len(named) > max_names:
         warns.append(f"beat characters: {len(named)} capitalised names in the text "
-                     f"({', '.join(sorted(named)[:8])}) - at most 4 (storytelling.md §3)")
+                     f"({', '.join(sorted(named)[:8])}) - at most {max_names}")
     # Curiosity checks (all WARN: judgement still belongs to the writer).
-    if "?" not in body:
+    if curious and "?" not in body:
         warns.append("curiosity: no explicit question in the script - the central question should be asked aloud (storytelling.md §2)")
     for name, text in beats:
-        if name in ("DEVELOPMENT", "ESCALATION") and not any(has(w, text) for w in TURN_WORDS):
+        if curious and name in ("DEVELOPMENT", "ESCALATION") and not any(has(w, text) for w in TURN_WORDS):
             warns.append(f"curiosity: {name} has no turn word (but/yet/however/mas) - add a turn or the tension is flat")
     sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", body) if s.strip()]
     chain = [s for s in sentences if re.match(r"(?i)(then|after that|next|first|depois|primeiro|então|em seguida|mais tarde|no dia seguinte)\b", s)]
-    if len(chain) >= 2:
+    if rules["chronology_check"] and len(chain) >= 2:
         warns.append(f"curiosity: {len(chain)} sentences start a chronological chain (then/after that/...) - rewrite as cause and effect, not a timeline")
     if body.count("!") > max(4, n // 60):
         warns.append("many '!': emphasis loses force")
@@ -175,4 +180,4 @@ if __name__ == "__main__":
     for a, b in cfg.get("tts_spelling", {}).items():
         tts = tts.replace(a, b)
     open(os.path.join(cfg["base"], "tts.txt"), "w", encoding="utf-8").write(tts + "\n")
-    print("OK -> tts.txt (generate exactly this text). Facts, spoilers and the three story tests (final, concreteness, 'so what?') still need your judgement.")
+    print("OK -> tts.txt (generate exactly this text). Facts, profile rules and the story tests in storytelling.md still need your judgement.")

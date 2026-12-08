@@ -1,5 +1,7 @@
 # Hooks
 
+The five types work for any theme; the film examples show the shape. "No work name" and "nothing from the last quarter" apply when the profile has title-last or a withheld ending. In `tutorial`, open with the result the viewer will get.
+
 The hook is the first move of the story, not a trick bolted on. Start with the promise sheet in openings.md. The hook's job is one thing: open the central question (storytelling.md, section 2) so the viewer cannot close it without watching on.
 
 ## Find the engine first

@@ -2,15 +2,12 @@
   "align_subst": {},
   "build": "build",
   "central_question": "What is the one question this video opens and only the original can answer?",
-  "characters": [
-    "Name One",
-    "Name Two"
-  ],
+  "characters": [],
   "chords": null,
   "end_card": [
-    "WATCH",
-    "WORK TITLE",
-    "VERIFIED RELEASE LINE"
+    "FOLLOW",
+    "CHANNEL NAME",
+    "ONE LINE"
   ],
   "end_frame_t": 10.0,
   "facts": [
@@ -41,14 +38,16 @@
   "output": "Title_Words_9x16_v1.mp4",
   "picture": null,
   "plan": "plan.json",
-  "reveal_terms": [
-    "Work Title",
-    "Actor Name"
-  ],
+  "reveal_terms": [],
   "scene_threshold": 0.35,
   "script": "script.txt",
   "target_lufs": -16.5,
   "tts_spelling": {},
-  "video_title": "A Title That Never Names The Work",
-  "work_title": "Work Title"
+  "video_title": "A Clear Title",
+  "work_title": "",
+  "profile": "general",
+  "rules": {},
+  "style": {},
+  "target_seconds": null,
+  "words_per_second": null
 }
